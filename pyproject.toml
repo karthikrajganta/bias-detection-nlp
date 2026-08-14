@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "biaseval"
+version = "1.0.0"
+description = "Bias detection and fairness evaluation for NLP models (WinoBias, CrowS-Pairs, CDA, EOD)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Karthik Raj Ganta" }]
+keywords = ["bias", "fairness", "nlp", "winobias", "crows-pairs", "ai-safety", "bert"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = ["pyyaml>=6.0"]
+
+[project.optional-dependencies]
+models = ["torch>=2.0", "transformers>=4.38", "accelerate>=0.27", "peft>=0.9"]
+viz = ["matplotlib>=3.7"]
+dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.3"]
+all = ["torch>=2.0", "transformers>=4.38", "accelerate>=0.27", "peft>=0.9",
+       "matplotlib>=3.7", "pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.3"]
+
+[project.scripts]
+biaseval = "biaseval.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+# UP is off deliberately: the codebase targets Python 3.9, where typing.Dict
+# and typing.List are still required at runtime in some positions.
+select = ["E", "F", "I", "W"]
+ignore = ["E501", "E741"]

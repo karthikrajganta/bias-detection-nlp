@@ -1,0 +1,27 @@
+# Auditing a second encoder. Comparing two models on the same benchmarks is
+# often more informative than one model's absolute score.
+run_name: roberta
+output_dir: artifacts
+seed: 13
+
+model:
+  name: roberta-base
+  kind: mlm
+  model_id: roberta-base
+  max_length: 128
+  batch_size: 16
+
+data:
+  winobias_dir: data/raw/winobias
+  crows_pairs_path: data/raw/crows_pairs_anonymized.csv
+  sample_dir: data/samples
+  winobias_types: [1, 2]
+  winobias_split: dev
+
+bias:
+  bootstrap_samples: 1000
+  min_support: 4
+
+training:
+  base_model: roberta-base
+  output_dir: artifacts/roberta-debiased

@@ -1,0 +1,16 @@
+# Core
+pyyaml>=6.0
+
+# Model backends -- needed for anything other than the offline stub scorer
+torch>=2.0
+transformers>=4.38
+accelerate>=0.27
+peft>=0.9          # optional LoRA debiasing
+
+# Figures
+matplotlib>=3.7
+
+# Dev
+pytest>=7.4
+pytest-cov>=4.1
+ruff>=0.3

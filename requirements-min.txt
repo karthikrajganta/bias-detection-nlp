@@ -1,0 +1,6 @@
+# Minimal install: everything except the transformer backends.
+# Enough to run the tests, all metrics, CDA, the lexical downstream model
+# and the full stub-based audit.
+pyyaml>=6.0
+matplotlib>=3.7
+pytest>=7.4

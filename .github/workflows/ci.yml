@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install (no heavy model deps -- the stub scorer covers CI)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-min.txt
+          pip install -e .
+          pip install ruff pytest-cov
+
+      - name: Lint
+        run: ruff check src tests scripts
+
+      - name: Test
+        run: pytest -q --cov=biaseval --cov-report=term-missing
+
+      - name: Smoke run of the full pipeline
+        run: |
+          python -m biaseval.cli --config configs/smoke.yaml info
+          python -m biaseval.cli --config configs/smoke.yaml audit \
+            --max-examples 40 --attention --downstream --run-name ci --no-plots
+          python -m biaseval.cli --config configs/smoke.yaml build-corpus
+          python -m biaseval.cli --config configs/smoke.yaml demo
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t biaseval:ci .
+      - name: Run the offline pipeline inside the image
+        run: docker run --rm biaseval:ci --config configs/smoke.yaml info

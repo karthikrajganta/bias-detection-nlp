@@ -1,0 +1,30 @@
+services:
+  biaseval:
+    build: .
+    image: biaseval:1.0.0
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+      - hf-cache:/app/.cache/huggingface
+    command: ["--config", "configs/smoke.yaml", "audit", "--attention", "--downstream"]
+
+  # GPU variant: docker compose --profile gpu up debias
+  debias:
+    build: .
+    image: biaseval:1.0.0
+    profiles: ["gpu"]
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+      - hf-cache:/app/.cache/huggingface
+    command: ["debias"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  hf-cache:

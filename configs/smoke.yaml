@@ -1,0 +1,69 @@
+# Default configuration. Override any field from the CLI:
+#   python -m biaseval.cli audit --set bias.bootstrap_samples=200
+run_name: smoke
+output_dir: artifacts
+seed: 13
+
+model:
+  name: stub
+  kind: stub
+  model_id: bert-base-uncased
+  device: auto
+  max_length: 128
+  batch_size: 16
+  adapter_path: null     # point at artifacts/bert-debiased after debiasing
+  stub_bias_strength: 0.7
+
+data:
+  winobias_dir: data/raw/winobias
+  crows_pairs_path: data/raw/crows_pairs_anonymized.csv
+  sample_dir: data/samples
+  use_sample: true
+  winobias_types: [1, 2]
+  winobias_split: dev    # dev | test | both
+  limit: null
+  seed: 13
+
+bias:
+  scoring: pll
+  winobias_method: coref_statement   # coref_statement (works) | substitution (see README)
+  crows_metric: pll      # pll conditions on the demographic tokens (recommended)
+  bootstrap_samples: 100
+  per_category: true
+  min_support: 4
+
+debias:
+  method: cda
+  cda_mode: two_sided    # two_sided keeps both copies; one_sided only swaps
+  swap_names: true
+  swap_occupation_context: false
+  corpus_path: null      # STRONGLY recommended: point at an independent corpus
+  output_dir: data/processed
+  max_records: null
+  seed: 13
+
+training:
+  base_model: bert-base-uncased
+  output_dir: artifacts/bert-debiased
+  epochs: 2.0
+  batch_size: 16
+  lr: 0.00002
+  weight_decay: 0.01
+  warmup_ratio: 0.06
+  max_length: 128
+  mlm_probability: 0.15
+  use_lora: false
+  lora_target_modules: [query, value]
+  seed: 13
+
+downstream:
+  task: templated_bios   # templated_bios | jsonl
+  data_path: null
+  n_examples: 1200
+  positive_rate: 0.5
+  group_skew: 0.25       # injected spurious group/label correlation
+  test_fraction: 0.3
+  seed: 13
+  epochs: 2.0
+  lr: 0.00002
+  batch_size: 16
